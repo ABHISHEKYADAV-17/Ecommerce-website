@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ================= META ================= -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUMINA — Premium E-Commerce Platform</title>
+
+  <!-- ================= FONTS ================= -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- ================= STYLES ================= -->
+  <style>
+    /* ===== THEME VARIABLES ===== */
+    :root{
+      --bg:#ffffff;
+      --bg2:#f3f4f6;
+      --text:#0f172a;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --border:#e5e7eb;
+      --accent:#111827;
+      --success:#16a34a;
+    }
+    [data-theme="dark"]{
+      --bg:#0b0d10;
+      --bg2:#111827;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --card:#151820;
+      --border:#1f2933;
+      --accent:#ffffff;
+    }
+
+    /* ===== GLOBAL ===== */
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter}
+    body{background:var(--bg);color:var(--text)}
+
+    /* ===== HEADER / NAV ===== */
+    header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border);z-index:100}
+    .nav{max-width:1400px;margin:auto;padding:20px;display:flex;justify-content:space-between;align-items:center}
+    .logo{font-size:22px;font-weight:700;cursor:pointer}
+    .nav-actions button{margin-left:12px;background:none;border:none;cursor:pointer;color:var(--text)}
+
+    /* ===== LAYOUT ===== */
+    main{max-width:1400px;margin:auto;padding:50px 20px}
+    section{display:none}
+    section.active{display:block}
+
+    /* ===== PRODUCTS ===== */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:25px}
+    .product{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.08)}
+    .product img{width:100%;height:360px;object-fit:cover}
+    .product-info{padding:18px}
+
+    /* ===== BUTTONS ===== */
+    .btn{background:var(--accent);color:var(--bg);border:none;padding:12px 16px;border-radius:10px;cursor:pointer;width:100%}
+
+    /* ===== CART ===== */
+    .cart-item{display:grid;grid-template-columns:80px 1fr auto;gap:16px;align-items:center;background:var(--card);padding:14px;border-radius:14px;margin-bottom:12px}
+    .cart-item img{width:80px;height:80px;object-fit:cover;border-radius:10px}
+    .qty button{width:26px;height:26px;border:none;border-radius:6px;cursor:pointer}
+
+    /* ===== FORMS ===== */
+    input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;background:var(--bg);color:var(--text)}
+
+    /* ===== BADGES ===== */
+    .badge{padding:4px 10px;border-radius:20px;font-size:12px;background:var(--success);color:#fff}
+
+    /* ===== FOOTER ===== */
+    footer{background:var(--bg2);border-top:1px solid var(--border);margin-top:80px}
+    footer .footer-grid{max-width:1400px;margin:auto;padding:40px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+  </style>
+</head>
+
+<body data-theme="light">
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="nav">
+    <div class="logo" onclick="go('home')">LUMINA</div>
+    <div class="nav-actions">
+      <button onclick="go('home')">Shop</button>
+      <button onclick="go('cart')">Cart (<span id="cc">0</span>)</button>
+      <button onclick="go('account')">Account</button>
+      <button onclick="toggleTheme()">Theme</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main>
+
+  <!-- HOME -->
+  <section id="home" class="active">
+    <h2 style="margin-bottom:30px">Featured Products</h2>
+    <div class="grid" id="products"></div>
+  </section>
+
+  <!-- CART -->
+  <section id="cart">
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <h3>Total ₹<span id="total">0</span></h3><br>
+    <button class="btn" onclick="go('checkout')">Checkout</button>
+  </section>
+
+  <!-- CHECKOUT -->
+  <section id="checkout">
+    <h2>Checkout</h2>
+    <input id="name" placeholder="Full Name">
+    <input id="phone" placeholder="Phone">
+    <input id="address" placeholder="Address">
+    <select id="payMethod"><option>Card</option><option>UPI</option><option>COD</option></select>
+    <button class="btn" onclick="placeOrder()">Pay Now</button>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="account">
+    <h2>My Orders</h2>
+    <div id="orders"></div>
+  </section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h3>LUMINA</h3>
+      <p style="color:var(--muted)">Premium e-commerce demo platform</p>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <p>FAQs</p>
+      <p>Returns</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>support@lumina.com</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+  /* ===== DATA ===== */
+  const products=[
+    {id:1,name:'Luxury Watch',price:7999,img:'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f'},
+    {id:2,name:'Premium Shoes',price:5999,img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff'},
+    {id:3,name:'Cosmetic Serum',price:2999,img:'https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb'}
+  ];
+
+  let cart=JSON.parse(localStorage.getItem('cart')||'[]');
+  let orders=JSON.parse(localStorage.getItem('orders')||'[]');
+
+  /* ===== NAVIGATION ===== */
+  function go(id){
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    render();
+  }
+
+  /* ===== RENDER ===== */
+  function render(){
+    const p=document.getElementById('products');
+    if(p){
+      p.innerHTML='';
+      products.forEach(x=>{
+        p.innerHTML+=`<div class='product'>
+          <img src='${x.img}'>
+          <div class='product-info'>
+            <h3>${x.name}</h3>
+            <p>₹${x.price}</p>
+            <button class='btn' onclick='add(${x.id})'>Add to Cart</button>
+          </div>
+        </div>`;
+      });
+    }
+
+    const c=document.getElementById('cartItems');
+    if(c){
+      c.innerHTML='';let total=0;
+      cart.forEach((i,idx)=>{
+        total+=i.price*i.qty;
+        c.innerHTML+=`<div class='cart-item'>
+          <img src='${i.img}'>
+          <div>${i.name}<br>₹${i.price}</div>
+          <div class='qty'>
+            <button onclick='updateQty(${idx},-1)'>-</button>
+            ${i.qty}
+            <button onclick='updateQty(${idx},1)'>+</button>
+          </div>
+        </div>`;
+      });
+      document.getElementById('total').innerText=total;
+    }
+
+    document.getElementById('cc').innerText=cart.reduce((a,b)=>a+b.qty,0);
+
+    const o=document.getElementById('orders');
+    if(o){
+      o.innerHTML=orders.map(x=>
+        `<div class='cart-item'>Order ${x.id} • ₹${x.total} <span class='badge'>${x.status}</span></div>`
+      ).join('');
+    }
+  }
+
+  /* ===== CART ACTIONS ===== */
+  function add(id){
+    const p=products.find(x=>x.id===id);
+    const f=cart.find(i=>i.id===id);
+    f?f.qty++:cart.push({...p,qty:1});
+    localStorage.setItem('cart',JSON.stringify(cart));
+    render();
+  }
+
+  function updateQty(i,d){
+    cart[i].qty+=d;
+    if(cart[i].qty<=0) cart.splice(i,1);
+    localStorage.setItem('cart',JSON.stringify(cart));
+    render();
+  }
+
+  /* ===== ORDER ===== */
+  function placeOrder(){
+    const total=document.getElementById('total').innerText;
+    orders.push({id:Date.now(),total,status:'Placed'});
+    cart=[];
+    localStorage.setItem('orders',JSON.stringify(orders));
+    localStorage.setItem('cart','[]');
+    go('account');
+  }
+
+  /* ===== THEME ===== */
+  function toggleTheme(){
+    document.body.dataset.theme=document.body.dataset.theme==='light'?'dark':'light';
+  }
+
+  render();
+</script>
+
+</body>
+</html>
